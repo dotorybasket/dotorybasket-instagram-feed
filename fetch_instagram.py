@@ -1,3 +1,35 @@
+import json
+import os
+import urllib.parse
+import urllib.request
+import urllib.error
+from datetime import datetime, timezone
+from pathlib import Path
+
+# 도토리바스켓 Instagram 계정 ID
+IG_ACCOUNT_ID = "17841416991024121"
+# Meta Graph API
+API_VERSION = "v25.0"
+BASE_URL = f"https://graph.facebook.com/{API_VERSION}"
+
+TOKEN = os.environ.get("INSTAGRAM_ACCESS_TOKEN")
+
+if not TOKEN:
+    raise RuntimeError("GitHub Secret INSTAGRAM_ACCESS_TOKEN이 없습니다.")
+
+
+def api_request(url, params=None):
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {TOKEN}",
+            "User-Agent": "DotorybasketFeed/1.0"
+        }
+    )
+
+    try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as exc:
